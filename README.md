@@ -8,6 +8,8 @@
 
 A small platform that moves code through **dev → staging → prod** on AWS, the way a real team ships. Terraform creates the server, GitHub Actions builds and deploys a Docker image for each environment, Nginx routes traffic, and Prometheus and Grafana watch the app.
 
+> **Status:** the EC2 server is stopped to avoid cloud costs. The pipeline still builds and pushes the image on every push; the SSH deploy step runs only when the repository variable `DEPLOY_ENABLED` is `true`. `terraform apply` brings the whole environment back.
+
 ## What it shows
 
 - **Infrastructure as Code:** Terraform provisions an EC2 instance (Ubuntu 22.04, `eu-central-1`), a security group with SSH limited to known IPs, and an optional Elastic IP. A `user_data` script installs Docker on first boot.
@@ -71,7 +73,7 @@ terraform output public_ip_to_use
 ```
 
 **2. Add repository secrets** in *Settings → Secrets and variables → Actions*:
-`DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, `EC2_HOST`, `EC2_USER`, `EC2_SSH_KEY`.
+`DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, `EC2_HOST`, `EC2_USER`, `EC2_SSH_KEY`, and the variable `DEPLOY_ENABLED=true`.
 
 **3. Push to `dev`** and open `http://<server-ip>/dev/`. Promote with PRs to `staging` and `main`.
 
