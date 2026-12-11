@@ -43,7 +43,14 @@ jobs:
         run: |
           docker push ${{ secrets.DOCKERHUB_USERNAME }}/multi-env-node-app:${{ steps.vars.outputs.env_name }}
 
+      # The EC2 host is stopped when not in use to save cost.
+      # Set the repository variable DEPLOY_ENABLED=true to deploy again.
+      - name: Skip deploy notice
+        if: vars.DEPLOY_ENABLED != 'true'
+        run: echo "::notice::EC2 deploy skipped (DEPLOY_ENABLED is not 'true'). Image was built and pushed."
+
       - name: Set up SSH key
+        if: vars.DEPLOY_ENABLED == 'true'
         run: |
           mkdir -p ~/.ssh
           echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/id_rsa
@@ -51,6 +58,7 @@ jobs:
           ssh-keyscan -H ${{ secrets.EC2_HOST }} >> ~/.ssh/known_hosts
 
       - name: Deploy on EC2
+        if: vars.DEPLOY_ENABLED == 'true'
         run: |
           ssh ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} "
             cd ~/multi-env &&
